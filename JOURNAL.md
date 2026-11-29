@@ -344,3 +344,133 @@ Owner decisions are quoted. The owner is Andy (`AndyFooBlah`); everything else w
 - 2026-11-08T22:30Z [step] llm-proxy image now installs from the workspace lockfile. It used to `npm install` against `services/llm-proxy/package.json` alone (build context = that directory), so its runtime deps resolved at build time, outside pnpm-lock.yaml and Dependabot. New `services/llm-proxy/scripts/build-context.sh` stages the context with `pnpm deploy` (injected mode), which writes a pnpm-lock.yaml pruned from the workspace one without re-resolving (the script checks every package in it is in the workspace lockfile); the Dockerfile installs from it with `pnpm install --frozen-lockfile`, then `--prod --offline` for the runtime stage. deploy.yml deploys `--source` that staged dir (same env vars and secrets as the live service, checked) and now also redeploys the proxy when pnpm-lock.yaml or the root package.json change. CI builds the image the same way and checks plain /health in it. Part of AndyFooBlah/andy-private-docs#57.
 - 2026-11-08T22:30Z [step] Follow-up to the react-dom 19 incident: dependabot.yml has a `react` group (react, react-dom and their @types, every update type) ahead of `routine`, so version updates move them together. CI and deploy.yml's test job now run `apps/web/scripts/render-check.mjs`: it serves the built bundle with `vite preview`, loads it in headless Chromium (playwright 1.64.1, a web devDependency) with every external request aborted (no sign-in, no proxy, no model calls) and requires "Your invitation" with no page errors. Checked locally: passes on main, fails with react-dom 19 next to react 18. Part of AndyFooBlah/andy-private-docs#57.
 - 2026-11-08T22:38Z [step] deps-fixer: React 19 broke web typecheck (useRef needs an initial argument in MapCanvas.tsx; global JSX namespace removed, used in Overview.tsx); passed undefined to useRef and switched to React.JSX.Element (PR #61).
+- 2026-11-08T22:37Z [friction] First real deps-fixer run (VoiceCommon#45): Claude's fix passed CI, but the PR had fallen behind main and could not merge. deps-fixer now merges the base branch into the PR before Claude starts, so the fix is tested against current main and the PR picks up main's newer workflows. Claude resolves any conflicts. Part of AndyFooBlah/andy-private-docs#57.
+- 2026-11-08T22:45Z [step] deps-fixer: llm-proxy docker build failed with two @anthropic-ai/sdk copies (direct pin 0.126.0 vs vertex-sdk 1.1.0's 1.4.0, so MessageParam types clashed); bumped the direct pin to 1.4.0 and re-locked, and cast `temperature` in providers/anthropic.ts since SDK 1.x dropped it from the types (PR #65).
+- 2026-11-08T22:54Z [friction] deps-fixer's daily sweep picked up green PRs that were waiting for owner review, because an old failed deps/merge check (the earlier bad-token 401) still showed in their checks. The sweep now skips PRs labelled needs-owner-review or deps-gave-up, and ignores failed deps/* jobs. Part of AndyFooBlah/andy-private-docs#57.
+- 2026-11-09T14:24Z [step] deps-fixer: typecheck failed because the @typesafe-ai/sdk update made usage.input_tokens/output_tokens nullable; coalesced them to 0 in judge/transport-sdk.ts and evals/probe-allocation.ts (PR #67).
+- 2026-11-09T23:10Z [step] deps-fixer: added pnpm overrides (pnpm-workspace.yaml) and re-locked: @grpc/grpc-js 1.9.16 -> 1.14.7, fast-uri 3.1.7 -> 3.1.9 (held below 4), glob 10.5.0 -> 14.0.4, minimatch 9.0.9 -> 11.0.5; typecheck, test, harness assert and build pass.
+- 2026-11-16T00:42Z [incident] **deps-fixer has failed every night since 2026-11-10** (runs on 11-10, 11-12, 11-13,
+  11-14, 11-15; 11-11 inconclusive). Every run picks PR #36 (typescript 7, conflicting since
+  2026-11-08), merges `main` into it as the 2026-11-08T22:37Z change intends, and leaves conflict
+  markers in `package.json`, `pnpm-lock.yaml` and `services/llm-proxy/package.json` for Claude to
+  resolve. The next step, `./.github/actions/deps-toolchain`, runs `pnpm/action-setup`, whose
+  self-installer parses `package.json` to read `packageManager` — and dies on the markers with
+  `SyntaxError: Expected property name or '}' in JSON at position 333`. The job ends before the
+  "Claude fixes the PR" step, so the conflict resolution the merge was added to enable never runs.
+  The ordering is `deps-fixer.yml` lines 102 (merge) → 117 (toolchain) → 119 (Claude).
+- 2026-11-16T00:42Z [learning] The same step order is in the shared template
+  (`andy-private-docs/deps/templates/deps-fixer.yml`, unchanged since 2026-11-08), so any repo on it
+  stalls the same way as soon as a Dependabot PR conflicts in a manifest the toolchain parses. Fixing
+  it belongs upstream; candidates are setting up the toolchain before the merge, or giving
+  `pnpm/action-setup` an explicit version so it never reads the file.
+- 2026-11-16T00:42Z [step] Reviewed the month's activity for the owner. No game or simulation work landed since
+  2026-10-17: issues #27, #40 and #41 are open, and the seat trim to ~10 and the dollar-denominated
+  spend cap are still unlanded. Security posture is clean (no open Dependabot alerts) and the live
+  service is healthy (`/health` ok, appCheck enforce, React 18 bundle serving).
+- 2026-11-16T01:03Z [step] deps-fixer.yml synced from the program template (andy-private-docs#57, audit Q-47). The daily sweep had failed here since 2026-11-09 on PR #36 (TypeScript 7, 31 commits behind main): the fixer merged main into the branch, the merge conflicted in package.json, and `pnpm/action-setup` then died parsing the conflict markers, before the step that counts attempts, so it retried and failed every day. The toolchain is now set up first, on main's tree; a fixer failure on one PR is labelled `deps-fixer-error`, counted as an attempt and no longer fails the run; the pick job runs on a read-only token that includes `checks: read` and `statuses: read` (needed in private repos); and the pick log lists every PR and alert count it evaluated.
+- 2026-11-16T01:05Z [step] deps-fixer: TypeScript 7 no longer auto-loads @types/*, so typecheck failed on node globals; added "types": ["node"] to tsconfig.base.json, and resolved merge conflicts in package.json files (kept typescript ^7.0.2 with main's other bumps) and regenerated pnpm-lock.yaml (PR #36).
+- 2026-11-23T06:47Z [step] Owner asked that all open work be tracked on GitHub, so the items that existed only in
+  this journal or in a review are now issues: #73 (the spend cap counts tokens, not dollars), #74 (no
+  seat ceiling — seats are however many invite codes exist), #75 (saves live only in IndexedDB, no
+  export), #76 (no minimum instance, so the proxy cold-starts), #77 (the design question: what is a
+  player trying to achieve), #78 (the owner's idle-villagers/leisure/morale thread, blocked on #40 and
+  #41), #79 (React 19 as a deliberate migration rather than PR #61 merging itself), #80 (the
+  TypeSafe/Jev write-up). #73 and #74 together are the owner's 2026-09-19 cost request.
+- 2026-11-23T06:47Z [learning] Verified each claim against the running system before filing rather than from the
+  2026-10-17 review: `DAILY_TOKEN_QUOTA=2000000` with a `tokens` counter and no money anywhere;
+  no seat cap in `invites.ts` (only `REQUIRE_INVITE` and `UninvitedCap`); `store/db.ts` is
+  IndexedDB with no export path; the service has `maxScale=5`, `startup-cpu-boost`, and no
+  `minScale`.
+- 2026-11-23T06:47Z [friction] `gcloud firestore documents list` does not exist, and its error text piped to
+  `wc -l` returned 18 — which I nearly reported as "18 invite codes and 18 players". Count rows
+  through the REST API or the Admin SDK, and never let an error message become a number.
+- 2026-11-23T06:47Z [step] Closed out the deps-fixer question: the ordering bug from 2026-11-16T00:42Z was fixed in
+  this repo (`f9303cd`) and upstream (`andy-private-docs@bb8739c`) within half an hour of that
+  entry — `deps-toolchain` now runs before the base merge, so `pnpm/action-setup` never parses a
+  conflicted `package.json`. The nightly sweep has been green seven nights running. Checked all
+  nineteen sibling repos: ten *local clones* still carry the old order, every *remote* has the fix.
+- 2026-11-23T06:47Z [learning] Those ten clones were the second stale-clone trap of the day — the first was this
+  repo, where a month of commits was invisible until I fetched. Check `origin`, or the GitHub API,
+  before reporting that something is unfixed anywhere.
+- 2026-11-23T07:06Z [incident] **Main's lockfile has been broken since 2026-11-16, and every deploy since has
+  failed.** `pnpm install --frozen-lockfile` dies with
+  `ERR_PNPM_LOCKFILE_MISSING_DEPENDENCY: no entry for '@jridgewell/trace-mapping@0.3.31'`, which pnpm
+  attributes to a badly resolved merge conflict — the vitest 4.1.12 -> 5.0.5 and
+  @vitejs/plugin-react 5 -> 6 bumps (#71, #72) landed within a minute of each other at
+  2026-11-16T14:30Z and 14:31Z. The last green deploy is 14:27Z (#70), so the live service has been
+  running a week-old build. My own journal-only push this morning (fee59b9) failed CI and deploy for
+  the same reason and I did not check afterwards, which is how it stayed invisible for a week.
+  Repaired by regenerating with `--no-frozen-lockfile`; frozen install, typecheck, 222 tests, build
+  and the 3-seed harness assert all pass on it.
+- 2026-11-23T07:06Z [learning] Two Dependabot PRs that both touch the lockfile can each pass CI and still produce a
+  broken lockfile when merged minutes apart, because neither run tested the merged result. CI's own
+  green is per-PR, not per-merge. Worth a merge queue, or at least re-running CI on main after a
+  same-minute pair lands.
+- 2026-11-23T07:06Z [learning] Check CI after a push, even a documentation-only one. A journal commit cannot break a
+  build, but it can be the first thing to *discover* a broken one, and reporting "pushed" without
+  looking is how a week-old deploy failure goes unnoticed.
+- 2026-11-23T07:07Z [decision] Spend is now capped in dollars (#73). `DAILY_USD_QUOTA` defaults to $3 per principal
+  per UTC day, priced per call from the catalog in `models.ts` via the existing `estimateCost`, and
+  accumulated as integer micro-dollars in the same quota document (`microUsd`) so a day of
+  fraction-of-a-cent increments stays exact. Owner's constraint, 2026-09-19: *"I don't want to spend
+  more than a few dollars per player per day for real game play."*
+- 2026-11-23T07:07Z [decision] The token quota stays, as a backstop rather than the limit: `estimateCost` returns 0
+  for a model absent from the catalog, so a spend-only cap would never fire for an unpriced model.
+  Whichever ceiling is hit first stops the caller, and spend is reported first because that is the one
+  the budget is written in. Consequence worth knowing: at the cheapest class $3 buys more than
+  2,000,000 tokens, so the token backstop still binds first there — `DAILY_TOKEN_QUOTA` is the knob
+  if the full $3 should be reachable on cheap tiers. Left at its existing value so this change does
+  not quietly loosen or tighten what players had.
+- 2026-11-23T07:07Z [learning] Verified all four live model classes against the Cloud Billing Catalog today before
+  building a cap on them (10,171 Vertex SKUs, service C7E2-9256-1C43): 2.5-flash-lite $0.10/$0.40,
+  3.5-flash-lite $0.30/$2.50, 3.8-flash $1.50/$7.50, 3.1-pro $2.00/$12.00 per 1M in/out. Every
+  figure in `models.ts` is still correct. Two findings: 3.1 Pro bills under a shared
+  "Gemini 3.0 Pro / 3.1 Pro / 3 Pro Image" SKU family, not its own name; and the $0.75 figure for
+  3.8 Flash that an earlier note read as a time-limited introductory price is actually the
+  Flex/Off-Peak/Deferred SKU — standard online prediction is $1.50. Long-context (>200K) SKUs are
+  double, which the game never reaches but the table does not model.
+- 2026-11-23T07:07Z [decision] Seats are capped (#74). `MAX_SEATS` defaults to 10, enforced inside the redeem
+  transaction with a `count()` aggregate, which Firestore locks over the matched documents — so two
+  friends redeeming the last seat at the same moment cannot both get it. A player who already holds a
+  seat returns before the check, so lowering the ceiling never evicts anyone. `/v1/invite/status` now
+  reports `seats: { used, limit }`.
+- 2026-11-23T07:07Z [surprise] 33 players held seats, against the ~10 the owner asked for — but none of them was a
+  person: 30 labelled `evals` (one code, `lantern-saffron-14`), 2 `harness`, 1 `owner`. They are the
+  eval-run seats recorded at 2026-09-18, before refresh-token caching stopped a seat being burned per
+  script run. Deploying a ceiling of 10 over them would have *blocked* the owner's friends rather than
+  made room, so the 30 `evals` seats were revoked (`revoked: true`, reversible, and the harness
+  re-redeems on its own). 3 seats held now, 7 free for people.
+- 2026-11-23T07:07Z [friction] `gcloud firestore` has no `documents` subcommand, so counting had to go through the
+  Firestore REST API. Earlier today its error text piped to `wc -l` produced "18", which I almost
+  reported as a seat count.
+- 2026-11-23T07:14Z [milestone] #73 and #74 deployed and verified in production (revision `llm-proxy-00029-8nq`,
+  labelled `deployed-commit=e989c5a`; deploy run green with smoke, rollback not triggered).
+  `GET /v1/invite/status` returns `{"invited":true,"required":true,"seats":{"used":4,"limit":10}}`,
+  and one real call at the cheapest class (8 input, 1 output tokens, $0.0000012, `costSource: table`)
+  landed in today's quota document as `microUsd: 1, tokens: 9`. The arithmetic matches the catalog
+  prices verified earlier today exactly: 8 x $0.10/1M + 1 x $0.40/1M.
+- 2026-11-23T07:14Z [incident] Revoking the eval seats took out the one the eval tooling actually uses. I filtered on
+  `label == 'evals'` assuming the two seats labelled `harness` were the live ones; in fact the
+  credential cached in `.harness-user.json` (uid aRPE...73b2) carries the label `evals`, because an
+  eval run created it. Caught within minutes because the live status check came back
+  `invited: false` when it should have been true, and restored by setting `revoked: false` on that one
+  document. The two `harness`-labelled seats appear to be unused. Lesson: a label records which script
+  minted a seat, not whether anything still holds it — check the credential cache, not the label.
+- 2026-11-23T07:14Z [learning] Rounding at the bottom of the scale: a call costing $0.0000012 becomes 1 micro-dollar,
+  and anything under $0.0000005 rounds to zero and is not recorded at all. Reaching $3 in
+  unrecorded calls would take some six million of them, and the 2,000,000-token backstop stops that
+  long before — which is a second, unplanned reason to keep the token counter rather than retire it.
+- 2026-11-23T07:14Z [step] Seats now: 4 held (owner, the working harness credential, two unused `harness` seats from
+  September), 6 free for people. Clearing the two unused ones, or raising `MAX_SEATS`, would make the
+  full ten available for friends; left for the owner to decide.
+- 2026-11-23T07:19Z [incident] Correction to the pricing entry stamped earlier today (the [learning] entry that
+  re-verified the four model classes): I wrote that the $0.75 figure for 3.8 Flash "is actually the
+  Flex/Off-Peak/Deferred SKU — standard online prediction is $1.50", presenting a guess as a
+  resolution. The Flex SKU at $0.75 does exist, but the Vertex pricing page separately and explicitly
+  frames $0.75/$0.075/$3.75 as an introductory rate for *standard* global usage "through
+  December 31, 2026", with $1.50/$0.15/$7.50 "Starting January 1, 2027". Those are two different
+  claims and the coincidence of figures does not settle which the bill applies. The catalog's standard
+  SKU still reads $1.50 today, which is what the cap is priced on — the conservative direction, since
+  it caps earlier than a $0.75 bill would. The discrepancy stays open; the billing export decides it.
+- 2026-11-29T19:30Z [step] Dependency program (andy-private-docs#57): deps / merge no longer comments "@dependabot rebase" when a green PR conflicts with main. Dependabot refuses commands from github-actions[bot], and deps-fixer skipped green PRs, so such PRs sat forever (CarBot #80 and ten others). deps / merge now dispatches deps-fixer for a conflicting PR, and deps-fixer's sweep also picks green PRs that conflict: it merges main in, resolves the conflicts and re-runs CI (conflict runs capped at 3, separately from the 2 CI-fix attempts). Applied to each enrolled repo directly; the program template in andy-private-docs still needs the same change.
+- 2026-11-29T19:41Z [step] Merged main into Dependabot PR #61 (react group: react, react-dom 18.3.1 -> 19.3.1, @types/react 19.3.3, @types/react-dom 19.3.0) to clear its conflict, at the owner's request ("merge these, or close them with a reason"): kept main's apps/web/package.json, re-applied the four React bumps, regenerated pnpm-lock.yaml from main's with pnpm 11.17.0; the PR's two React 19 type fixes (MapCanvas useRef, Overview React.JSX) merged cleanly. typecheck, test, harness assert (3 seeds) and build pass locally; render-check runs in CI. It had sat green since 2026-11-08 because deps / merge asked Dependabot to rebase and Dependabot refuses that bot.
