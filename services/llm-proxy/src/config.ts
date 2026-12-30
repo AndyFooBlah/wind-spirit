@@ -40,7 +40,7 @@ export const config = {
   /** MaaS open models: most serve only on the global endpoint; per-model overrides live in the catalog. */
   maasLocation: process.env.MAAS_LOCATION ?? 'global',
   models: {
-    cheapest: process.env.MODEL_CHEAPEST ?? 'gemini-2.5-flash-lite',
+    cheapest: process.env.MODEL_CHEAPEST ?? 'gemini-helium',
     cheap: process.env.MODEL_CHEAP ?? 'gemini-3.5-flash-lite',
     routine: process.env.MODEL_ROUTINE ?? 'gemini-3.8-flash',
     capable: process.env.MODEL_CAPABLE ?? 'gemini-3.1-pro-preview',

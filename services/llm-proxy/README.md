@@ -186,6 +186,7 @@ Frontend intercepts exactly `/healthz` on `*.run.app` and returns its own HTML 4
 
 | Var | Default | Notes |
 |---|---|---|
+| `MODEL_CHEAPEST` | `gemini-helium` | model id for `class: cheapest` (thrifty tier's routine decisions); was `gemini-2.5-flash-lite` until Vertex retired it |
 | `MODEL_CHEAP` | `gemini-3.5-flash-lite` | model id for `class: cheap` |
 | `MODEL_ROUTINE` | `gemini-3.8-flash` | model id for `class: routine`; verify against the live Vertex model list before changing |
 | `MODEL_CAPABLE` | `gemini-3.1-pro-preview` | model id for `class: capable`; `gemini-3.1-pro` (no suffix) does not exist on Vertex as of 2026-09-12 |
@@ -358,7 +359,7 @@ gcloud run deploy llm-proxy \
   --project wind-spirit-prod --region us-central1 \
   --service-account llm-proxy-sa@wind-spirit-prod.iam.gserviceaccount.com \
   --allow-unauthenticated \
-  --set-env-vars GOOGLE_CLOUD_PROJECT=wind-spirit-prod,VERTEX_LOCATION=global,ANTHROPIC_LOCATION=global,MAAS_LOCATION=global,MODEL_CHEAP=gemini-3.5-flash-lite,MODEL_ROUTINE=gemini-3.8-flash,MODEL_CAPABLE=gemini-3.1-pro-preview,MODEL_PREMIUM=gemini-3.1-pro-preview,REQUIRE_AUTH=true,REQUIRE_INVITE=true,APP_CHECK=enforce,DAILY_TOKEN_QUOTA=2000000 \
+  --set-env-vars GOOGLE_CLOUD_PROJECT=wind-spirit-prod,VERTEX_LOCATION=global,ANTHROPIC_LOCATION=global,MAAS_LOCATION=global,MODEL_CHEAPEST=gemini-helium,MODEL_CHEAP=gemini-3.5-flash-lite,MODEL_ROUTINE=gemini-3.8-flash,MODEL_CAPABLE=gemini-3.1-pro-preview,MODEL_PREMIUM=gemini-3.1-pro-preview,REQUIRE_AUTH=true,REQUIRE_INVITE=true,APP_CHECK=enforce,DAILY_TOKEN_QUOTA=2000000 \
   --set-secrets OPENROUTER_API_KEY=openrouter-api-key:latest,TYPESAFE_API_KEY=typesafe-api-key:latest \
   --timeout 300 --concurrency 40 --memory 512Mi --cpu 1 \
   --min-instances 0 --max-instances 5

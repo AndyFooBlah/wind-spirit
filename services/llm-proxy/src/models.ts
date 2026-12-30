@@ -57,6 +57,13 @@ const GEMINI_LOCATION_NOTE = 'Gemini 3.x requires the global endpoint';
 
 export const MODELS: Record<string, ModelInfo> = {
   // ---- Google Gemini (Vertex AI, ADC, global endpoint) ----
+  'gemini-helium': {
+    // Gemini 4 family's small model (the id has no "4-"). $1.50 / $7.50 per 1M on Vertex, verified 2026-12-26;
+    // takes thinkingLevel MINIMAL–XHIGH (default HIGH), so callers send 'low'. `cheapest` class default since 2026-12-29 (#98).
+    id: 'gemini-helium', provider: 'gemini',
+    pricing: { input: 1.5, output: 7.5, cacheRead: 0.15, cacheWrite: 1.5 },
+    nativeJsonSchema: true, minCacheTokens: 4096, note: `cheapest class default; ${GEMINI_LOCATION_NOTE}`,
+  },
   'gemini-3.8-flash': {
     id: 'gemini-3.8-flash', provider: 'gemini',
     pricing: { input: 1.5, output: 7.5, cacheRead: 0.15, cacheWrite: 1.5 },
