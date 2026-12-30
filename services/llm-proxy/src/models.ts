@@ -57,12 +57,19 @@ const GEMINI_LOCATION_NOTE = 'Gemini 3.x requires the global endpoint';
 
 export const MODELS: Record<string, ModelInfo> = {
   // ---- Google Gemini (Vertex AI, ADC, global endpoint) ----
+  'gemini-4-neon': {
+    // Gemini 4 Neon: $3 / $15 per 1M on Vertex, verified 2026-12-26; thinkingLevel LOW–XHIGH (default HIGH), callers send 'low'.
+    // `capable` and `premium` class default since 2026-12-29 (#99).
+    id: 'gemini-4-neon', provider: 'gemini',
+    pricing: { input: 3.0, output: 15.0, cacheRead: 0.3, cacheWrite: 3.0 },
+    nativeJsonSchema: true, minCacheTokens: 4096, note: `capable/premium class default; ${GEMINI_LOCATION_NOTE}`,
+  },
   'gemini-helium': {
     // Gemini 4 family's small model (the id has no "4-"). $1.50 / $7.50 per 1M on Vertex, verified 2026-12-26;
-    // takes thinkingLevel MINIMAL–XHIGH (default HIGH), so callers send 'low'. `cheapest` class default since 2026-12-29 (#98).
+    // takes thinkingLevel MINIMAL–XHIGH (default HIGH), so callers send 'low'. `cheapest` class default since 2026-12-29 (#98); `cheap` and `routine` too (#99).
     id: 'gemini-helium', provider: 'gemini',
     pricing: { input: 1.5, output: 7.5, cacheRead: 0.15, cacheWrite: 1.5 },
-    nativeJsonSchema: true, minCacheTokens: 4096, note: `cheapest class default; ${GEMINI_LOCATION_NOTE}`,
+    nativeJsonSchema: true, minCacheTokens: 4096, note: `cheapest, cheap and routine class default; ${GEMINI_LOCATION_NOTE}`,
   },
   'gemini-3.8-flash': {
     id: 'gemini-3.8-flash', provider: 'gemini',

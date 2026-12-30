@@ -26,7 +26,8 @@ Price sources:
 | `gemini-3.1-flash-lite` | Gemini, `global` | yes | 0.25 | 1.50 | 0.025 | — | Catalog `7DDF-162F-B3F3` / `DA75-5E07-40DC` / `A0D7-CE97-949A` | |
 | `gemini-3.1-pro-preview` | Gemini, `global` | yes | 2.00 | 12.00 | 0.20 | — | Catalog "Gemini 3.0 / 3.1 Pro" `2737-2D33-D986` (out) + pricing page | `capable`/`premium` default |
 | `gemini-2.5-flash` | Gemini, `global` | yes | 0.30 | 2.50 | 0.03 | — | Catalog `FDAB-647C-5A22` / `AF56-1BF9-492A` / `A1C1-77CC-6FAE` | thinking on (18 thought tokens for "OK") |
-| `gemini-helium` | Gemini, `global` | yes | 1.50 | 7.50 | 0.15 | — | Vertex pricing page, 2026-12-26 | Gemini 4 small model; send thinkingLevel `low`; **`cheapest` class default** since 2026-12-29 |
+| `gemini-4-neon` | Gemini, `global` | yes | 3.00 | 15.00 | 0.30 | — | Vertex pricing page, 2026-12-26 | Gemini 4; send thinkingLevel `low`; **`capable` and `premium` class default** since 2026-12-29 |
+| `gemini-helium` | Gemini, `global` | yes | 1.50 | 7.50 | 0.15 | — | Vertex pricing page, 2026-12-26 | Gemini 4 small model; send thinkingLevel `low`; **`cheapest`, `cheap` and `routine` class default** since 2026-12-29 |
 | `gemini-2.5-flash-lite` | Gemini, `global` | yes | 0.10 | 0.40 | 0.01 | — | Catalog `F91E-007E-3BA1` / `2D6E-6AC5-B1FD` / `95C5-4D3B-D378` | retired on Vertex 2026-10-20; kept for old eval records only |
 | `gemini-3.6-flash-lite` | Gemini | **no** (404) | | | | | | does not exist |
 | `claude-haiku-4-5` | Anthropic on Vertex, `global` (also `us-east5`, `europe-west1`) | **blocked: needs console Enable** | 1.00 | 5.00 | 0.10 | 1.25 (5 min) / 2.00 (1 h) | Pricing page (no Vertex AI catalog SKU; billed via Marketplace `anthropic-896.cloudpartnerservices.goog`) | id is `claude-haiku-4-5` (docs) — the dated form `claude-haiku-4-5@20251001` is the version id; cache minimum 4,096 tokens |
@@ -177,10 +178,10 @@ Defaults, all Vertex Gemini through the service account (fastest, no key, qualit
 
 ```
 MODEL_CHEAPEST=gemini-helium           # thrifty tier's routine seasons (was 2.5 Flash-Lite, retired on Vertex 2026-10-20)
-MODEL_CHEAP=gemini-3.5-flash-lite      # standard tier's routine seasons, ~$0.0016, best Gemini journals
-MODEL_ROUTINE=gemini-3.8-flash         # standard tier's impactful decisions, ~$0.0070
-MODEL_CAPABLE=gemini-3.1-pro-preview   # lavish tier's impactful decisions and dreams
-MODEL_PREMIUM=gemini-3.1-pro-preview
+MODEL_CHEAP=gemini-helium             # standard tier's routine seasons (was 3.5 Flash-Lite until 2026-12-29)
+MODEL_ROUTINE=gemini-helium           # standard tier's impactful decisions (was 3.8 Flash)
+MODEL_CAPABLE=gemini-4-neon           # lavish tier's impactful decisions and dreams (was 3.1 Pro preview)
+MODEL_PREMIUM=gemini-4-neon
 ```
 
 Alternates via OpenRouter (needs the `openrouter-api-key` secret), each one env var and a redeploy:

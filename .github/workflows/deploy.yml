@@ -104,7 +104,7 @@ jobs:
             --project "$PROJECT" --region "$REGION" \
             --service-account llm-proxy-sa@wind-spirit-prod.iam.gserviceaccount.com \
             --allow-unauthenticated \
-            --set-env-vars GOOGLE_CLOUD_PROJECT=wind-spirit-prod,VERTEX_LOCATION=global,ANTHROPIC_LOCATION=global,MAAS_LOCATION=global,MODEL_CHEAPEST=gemini-helium,MODEL_CHEAP=gemini-3.5-flash-lite,MODEL_ROUTINE=gemini-3.8-flash,MODEL_CAPABLE=gemini-3.1-pro-preview,MODEL_PREMIUM=gemini-3.1-pro-preview,REQUIRE_AUTH=true,REQUIRE_INVITE=true,APP_CHECK=enforce,DAILY_TOKEN_QUOTA=2000000 \
+            --set-env-vars GOOGLE_CLOUD_PROJECT=wind-spirit-prod,VERTEX_LOCATION=global,ANTHROPIC_LOCATION=global,MAAS_LOCATION=global,MODEL_CHEAPEST=gemini-helium,MODEL_CHEAP=gemini-helium,MODEL_ROUTINE=gemini-helium,MODEL_CAPABLE=gemini-4-neon,MODEL_PREMIUM=gemini-4-neon,REQUIRE_AUTH=true,REQUIRE_INVITE=true,APP_CHECK=enforce,DAILY_TOKEN_QUOTA=2000000 \
             --set-secrets OPENROUTER_API_KEY=openrouter-api-key:latest,TYPESAFE_API_KEY=typesafe-api-key:latest \
             --timeout 300 --concurrency 40 --memory 512Mi --cpu 1 \
             --min-instances 0 --max-instances 5 \

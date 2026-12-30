@@ -1,6 +1,6 @@
 """Generate sprite candidates with Gemini 3 Pro Image on Vertex AI, every one against the same style anchors.
 
-    python3 scripts/art/gen.py --group buildings [--only hut,granary] [--n 4] [--model gemini-3-pro-image]
+    python3 scripts/art/gen.py --group buildings [--only hut,granary] [--n 4] [--model gemini-nano-banana-3]
 
 Reads art/manifest.json (asset keys, groups, subjects), attaches art/anchors/*.png as style references plus any
 already-picked sprites of the same group as object references, and writes out/art/<group>/<key>-<n>.png with a
@@ -59,7 +59,7 @@ def generate(tok: str, model: str, prompt: str, refs: list[str], size: str) -> t
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--group', required=True); ap.add_argument('--only', default=''); ap.add_argument('--n', type=int, default=4)
-    ap.add_argument('--model', default='gemini-3-pro-image'); ap.add_argument('--size', default='1K'); ap.add_argument('--start', type=int, default=0)
+    ap.add_argument('--model', default='gemini-nano-banana-3'); ap.add_argument('--size', default='1K'); ap.add_argument('--start', type=int, default=0)
     a = ap.parse_args()
     manifest = json.load(open(os.path.join(ROOT, 'art', 'manifest.json')))
     assets = [x for x in manifest['assets'] if x['group'] == a.group and (not a.only or x['key'] in a.only.split(','))]

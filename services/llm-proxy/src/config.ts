@@ -41,10 +41,10 @@ export const config = {
   maasLocation: process.env.MAAS_LOCATION ?? 'global',
   models: {
     cheapest: process.env.MODEL_CHEAPEST ?? 'gemini-helium',
-    cheap: process.env.MODEL_CHEAP ?? 'gemini-3.5-flash-lite',
-    routine: process.env.MODEL_ROUTINE ?? 'gemini-3.8-flash',
-    capable: process.env.MODEL_CAPABLE ?? 'gemini-3.1-pro-preview',
-    premium: process.env.MODEL_PREMIUM ?? 'gemini-3.1-pro-preview',
+    cheap: process.env.MODEL_CHEAP ?? 'gemini-helium',
+    routine: process.env.MODEL_ROUTINE ?? 'gemini-helium',
+    capable: process.env.MODEL_CAPABLE ?? 'gemini-4-neon',
+    premium: process.env.MODEL_PREMIUM ?? 'gemini-4-neon',
   } satisfies Record<ModelClass, string>,
   /** Explicit `model` ids a request may name (evals). Anything else is a 400. */
   evalModels: list('EVAL_MODELS', DEFAULT_EVAL_MODELS),
